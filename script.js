@@ -1,97 +1,131 @@
-// Wait for page load
 document.addEventListener('DOMContentLoaded', () => {
-    // Reveal components on scroll
+    // 1. Scroll Reveal Observer
     const revealElements = document.querySelectorAll('.reveal');
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-            }
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
+
+        revealElements.forEach((el) => revealObserver.observe(el));
+    } else {
+        revealElements.forEach((el) => el.classList.add('active'));
+    }
+
+    // 2. Sticky Header Scroll State
+    const header = document.getElementById('siteHeader');
+    const syncHeaderState = () => {
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 24);
+    };
+    syncHeaderState();
+    window.addEventListener('scroll', syncHeaderState, { passive: true });
+
+    // 3. Mobile Hamburger Menu Control
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    const closeMobileMenu = () => {
+        if (!hamburger || !mobileMenu) return;
+        hamburger.classList.remove('is-open');
+        hamburger.setAttribute('aria-expanded', 'false');
+        mobileMenu.classList.remove('active');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+    };
+
+    if (hamburger && mobileMenu) {
+        hamburger.addEventListener('click', () => {
+            const isOpen = mobileMenu.classList.toggle('active');
+            hamburger.classList.toggle('is-open', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            mobileMenu.setAttribute('aria-hidden', String(!isOpen));
         });
-    }, { threshold: 0.15 });
 
-    revealElements.forEach(el => revealObserver.observe(el));
+        mobileMenu.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', closeMobileMenu);
+        });
 
-    // Global Click Interceptor for Anchor Links
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeMobileMenu();
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) closeMobileMenu();
+        });
+    }
+
+    // 4. Smooth Anchor Scrolling
     document.addEventListener('click', (e) => {
-        const anchor = e.target.closest('a');
+        const anchor = e.target.closest('a[href^="#"]');
         if (!anchor) return;
 
         const href = anchor.getAttribute('href');
-        
-        // Handle internal links only
-        if (href && href.startsWith('#') && href.length > 1) {
-            const target = document.querySelector(href);
-            if (target) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
+        if (!href || href === '#') return;
 
-                // Professional Smooth Scroll
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+        const target = document.querySelector(href);
+        if (!target) return;
 
-                // Update URL without jumping (Professional Look)
-                history.pushState(null, null, ' ');
-            }
-        }
-    }, true); // Use capture phase for maximum reliability
-
-    // Header scroll effect
-    const header = document.querySelector('header');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            header.style.padding = '0.8rem 0';
-            header.style.background = 'rgba(5, 5, 5, 0.95)';
-            header.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
-        } else {
-            header.style.padding = '1.5rem 0';
-            header.style.background = 'rgba(5, 5, 5, 0.8)';
-            header.style.boxShadow = 'none';
-        }
+        e.preventDefault();
+        closeMobileMenu();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    // Simple Form Submission (Frontend only)
+    // 5. Contact Form AJAX Submission
     const form = document.getElementById('contact-form');
+    const feedback = document.getElementById('formFeedback');
+
     if (form) {
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
-            const btn = form.querySelector('button');
-            const originalText = btn.innerHTML;
-            
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+            const btn = form.querySelector('button[type="submit"]');
+            const originalHTML = btn.innerHTML;
+
             btn.disabled = true;
+            btn.innerHTML = '<span>Sending Request...</span>';
+            if (feedback) {
+                feedback.textContent = '';
+                feedback.className = 'form-feedback';
+            }
 
-            const formData = new FormData(form);
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
 
-            fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json'
-                }
-            }).then(response => response.json())
-            .then(data => {
                 if (data.status === 'success') {
-                    btn.innerHTML = '<i class="fas fa-check"></i> ' + data.message;
-                    btn.style.background = '#10b981';
+                    btn.innerHTML = '<span>Request Sent</span>';
+                    if (feedback) {
+                        feedback.textContent = data.message || 'Thank you — I will respond shortly.';
+                        feedback.classList.add('is-success');
+                    }
                     form.reset();
                 } else {
-                    btn.innerHTML = '<i class="fas fa-times"></i> ' + (data.message || 'Submission Failed');
-                    btn.style.background = '#ef4444';
+                    btn.innerHTML = '<span>Please Try Again</span>';
+                    if (feedback) {
+                        feedback.textContent = data.message || 'Submission failed. Please check your details.';
+                        feedback.classList.add('is-error');
+                    }
                 }
-            }).catch(error => {
-                btn.innerHTML = '<i class="fas fa-times"></i> Connection Error';
-                btn.style.background = '#ef4444';
-            }).finally(() => {
+            } catch {
+                btn.innerHTML = '<span>Connection Error</span>';
+                if (feedback) {
+                    feedback.textContent = 'Unable to send right now. Please email eghedestiny10@gmail.com directly.';
+                    feedback.classList.add('is-error');
+                }
+            } finally {
                 setTimeout(() => {
-                    btn.innerHTML = originalText;
-                    btn.style.background = '';
+                    btn.innerHTML = originalHTML;
                     btn.disabled = false;
-                }, 3000);
-            });
+                }, 3200);
+            }
         });
     }
 });
