@@ -109,8 +109,8 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
     <header class="site-header" id="siteHeader">
         <div class="container">
             <nav class="navbar" aria-label="Primary Navigation">
-                <a href="#home" class="logo" aria-label="Eghe Destiny Home">
-                    DESTINY<span class="logo-dot">.</span>
+                <a href="#home" class="logo" aria-label="EgheDev Home">
+                    EGHE<span class="logo-accent">DEV</span><span class="logo-dot">.</span>
                 </a>
 
                 <ul class="nav-links">
@@ -601,12 +601,76 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
             </div>
         </section>
 
-        <!-- Contact Section -->
+        <!-- Contact & Interactive Consultation Booking Section -->
         <section class="section contact-section" id="contact">
             <div class="container">
+                <div class="booking-wrapper reveal" id="booking">
+                    <div class="booking-intro">
+                        <span class="section-eyebrow">Book a Consultation</span>
+                        <h2>Schedule a 30-Minute Technical Call.</h2>
+                        <p>Pick a preferred day and time directly on my calendar, then share your project details below so we can review scope, architecture, and milestones together.</p>
+                    </div>
+
+                    <!-- Reference-Style Interactive Calendar Card -->
+                    <div class="calendar-card" role="region" aria-label="Consultation booking calendar">
+                        <div class="cal-top">
+                            <span class="cal-monogram" aria-hidden="true">ED</span>
+                            <span class="cal-duration">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>30 min</span>
+                            </span>
+                        </div>
+
+                        <h3 class="cal-title">Select a Day</h3>
+
+                        <div class="cal-month-nav">
+                            <button type="button" class="cal-nav-btn" id="calPrev" aria-label="Previous month">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <span class="cal-month-label" id="calMonthLabel">December 2026</span>
+                            <button type="button" class="cal-nav-btn" id="calNext" aria-label="Next month">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="cal-weekdays" aria-hidden="true">
+                            <span>Mon</span>
+                            <span>Tue</span>
+                            <span>Wed</span>
+                            <span>Thu</span>
+                            <span>Fri</span>
+                            <span>Sat</span>
+                            <span>Sun</span>
+                        </div>
+
+                        <div class="cal-days" id="calDays" role="grid" aria-label="Available dates"></div>
+
+                        <div class="cal-times" id="calTimes" hidden>
+                            <div class="cal-times-header">
+                                <span id="calSelectedDateLabel">Available Times</span>
+                                <span class="cal-tz">WAT (GMT+1)</span>
+                            </div>
+                            <div class="cal-slot-grid" id="calSlotGrid">
+                                <button type="button" class="cal-slot" data-time="09:00 AM">09:00 AM</button>
+                                <button type="button" class="cal-slot" data-time="10:30 AM">10:30 AM</button>
+                                <button type="button" class="cal-slot" data-time="12:00 PM">12:00 PM</button>
+                                <button type="button" class="cal-slot" data-time="02:00 PM">02:00 PM</button>
+                                <button type="button" class="cal-slot" data-time="03:30 PM">03:30 PM</button>
+                                <button type="button" class="cal-slot" data-time="05:00 PM">05:00 PM</button>
+                            </div>
+                        </div>
+
+                        <div class="cal-summary" id="calSummary" hidden>
+                            <span class="cal-summary-dot" aria-hidden="true"></span>
+                            <span id="calSummaryText"></span>
+                            <button type="button" class="cal-clear" id="calClear">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="contact-grid">
                     <div class="contact-info reveal">
-                        <span class="section-eyebrow">Book a Consultation</span>
+                        <span class="section-eyebrow">Direct Inquiry</span>
                         <h2>Let&rsquo;s Architect Your Next System.</h2>
                         <p>Every project is unique, and investment depends on technical scope and deliverables. Send me your goals and I&rsquo;ll respond with a clear, honest engineering path.</p>
 
@@ -638,10 +702,16 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
 
                     <div class="contact-form-card reveal">
                         <form id="contact-form" action="contact_handler.php" method="POST">
+                            <!-- Selected Consultation Slot (attached to message on submit) -->
+                            <input type="hidden" id="bookingSlot" name="booking_slot" value="">
                             <!-- Honeypot Field (Anti-Spam) -->
                             <div class="hp-field" aria-hidden="true">
                                 <label for="website">Website (Leave blank)</label>
                                 <input type="text" id="website" name="website" class="form-control" tabindex="-1" autocomplete="off">
+                            </div>
+                            <div class="selected-slot-banner" id="selectedSlotBanner" hidden>
+                                <span>Consultation Slot:</span>
+                                <strong id="selectedSlotText"></strong>
                             </div>
                             <div class="form-group">
                                 <label for="name">Full Name</label>
@@ -655,7 +725,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                                 <label for="message">Project Details &amp; Timeline</label>
                                 <textarea id="message" name="message" class="form-control" rows="5" placeholder="Tell me what you're building, target timeline, and key goals..." required></textarea>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-full">
+                            <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
                                 <span>Send Consultation Request</span>
                             </button>
                             <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
@@ -671,7 +741,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
         <div class="container">
             <div class="footer-top">
                 <div class="footer-brand">
-                    <a href="#home" class="logo footer-logo">DESTINY<span class="logo-dot">.</span></a>
+                    <a href="#home" class="logo footer-logo" aria-label="EgheDev Home">EGHE<span class="logo-accent">DEV</span><span class="logo-dot">.</span></a>
                     <a href="mailto:eghedestiny10@gmail.com" class="footer-email">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                         <span>eghedestiny10@gmail.com</span>
