@@ -644,6 +644,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                         </div>
 
                         <div class="cal-days" id="calDays" role="grid" aria-label="Available dates"></div>
+                        <p class="cal-tz-note">All times shown in WAT (UTC+1).</p>
 
                         <div class="cal-times" id="calTimes" hidden>
                             <div class="cal-times-header">

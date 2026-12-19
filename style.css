@@ -1337,6 +1337,14 @@ a:focus-visible {
     font-weight: 500;
 }
 
+.cal-tz-note {
+    margin-top: 14px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
 .cal-times {
     margin-top: 20px;
     padding-top: 18px;
