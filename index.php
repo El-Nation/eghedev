@@ -87,13 +87,22 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eghe Destiny | Independent Full-Stack Engineer</title>
     <meta name="description" content="Hi, I'm Destiny. I engineer high-performance web applications, custom marketplaces, and optimized server-side architectures for ambitious businesses.">
+    <link rel="canonical" href="https://eghedev.com/">
 
     <!-- Open Graph SEO -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EGHEDEV.">
     <meta property="og:url" content="https://eghedev.com/">
     <meta property="og:title" content="Eghe Destiny | Independent Full-Stack Engineer">
     <meta property="og:description" content="Hi, I'm Destiny. I engineer high-performance web applications, custom marketplaces, and optimized server-side architectures for ambitious businesses.">
     <meta property="og:image" content="https://eghedev.com/assets/profile.jpg.jpeg">
+    <meta property="og:image:alt" content="Eghe Destiny - Independent Full-Stack Engineer">
+
+    <!-- Twitter Card SEO -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Eghe Destiny | Independent Full-Stack Engineer">
+    <meta name="twitter:description" content="Hi, I'm Destiny. I engineer high-performance web applications, custom marketplaces, and optimized server-side architectures for ambitious businesses.">
+    <meta name="twitter:image" content="https://eghedev.com/assets/profile.jpg.jpeg">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
