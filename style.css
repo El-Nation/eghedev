@@ -1899,7 +1899,10 @@ textarea.form-control {
     }
 
     .hero-meta {
-        gap: 18px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px;
         padding-top: 22px;
     }
 
@@ -1908,7 +1911,18 @@ textarea.form-control {
     }
 
     .meta-item {
-        min-width: calc(50% - 12px);
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .meta-value {
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .meta-label {
+        font-size: 0.72rem;
+        line-height: 1.35;
     }
 
     .hero-image-wrapper {
