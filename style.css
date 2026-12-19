@@ -1171,12 +1171,12 @@ a:focus-visible {
 }
 
 .calendar-card {
-    background: #FFFFFF;
-    color: #0F172A;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
     border-radius: 22px;
     padding: 28px 30px 30px;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--border-strong);
     max-width: 460px;
     width: 100%;
     justify-self: end;
@@ -1194,7 +1194,7 @@ a:focus-visible {
     font-size: 1rem;
     font-weight: 800;
     letter-spacing: 0.18em;
-    color: #08090A;
+    color: var(--text-primary);
 }
 
 .cal-duration {
@@ -1204,8 +1204,9 @@ a:focus-visible {
     font-family: var(--font-mono);
     font-size: 0.74rem;
     font-weight: 600;
-    color: #475569;
-    background: #F1F5F9;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
     padding: 5px 10px;
     border-radius: 999px;
 }
@@ -1215,7 +1216,7 @@ a:focus-visible {
     font-size: 1.55rem;
     font-weight: 800;
     letter-spacing: -0.025em;
-    color: #0F172A;
+    color: var(--text-primary);
     text-align: center;
     margin-bottom: 18px;
 }
@@ -1231,26 +1232,27 @@ a:focus-visible {
     font-family: var(--font-heading);
     font-size: 1rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .cal-nav-btn {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
-    color: #0F172A;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .cal-nav-btn:hover:not(:disabled) {
-    background: #F1F5F9;
-    border-color: #CBD5E1;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--accent-border);
+    color: var(--accent);
 }
 
 .cal-nav-btn:disabled {
@@ -1273,7 +1275,7 @@ a:focus-visible {
 .cal-weekdays span {
     font-size: 0.74rem;
     font-weight: 600;
-    color: #64748B;
+    color: var(--text-secondary);
     padding: 4px 0;
 }
 
@@ -1286,9 +1288,9 @@ a:focus-visible {
     aspect-ratio: 1;
     min-height: 40px;
     border-radius: 50%;
-    border: none;
-    background: #F1F5F9;
-    color: #0F172A;
+    border: 1px solid transparent;
+    background: var(--bg-surface);
+    color: var(--text-primary);
     font-family: var(--font-heading);
     font-size: 0.9rem;
     font-weight: 600;
@@ -1296,11 +1298,12 @@ a:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .cal-day:hover:not(:disabled) {
-    background: #E2E8F0;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-strong);
     transform: translateY(-1px);
 }
 
@@ -1313,21 +1316,23 @@ a:focus-visible {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #08090A;
+    background: var(--accent);
 }
 
 .cal-day.is-selected {
-    background: #08090A;
-    color: #CCFF00;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
 }
 
 .cal-day.is-selected.is-today::after {
-    background: #CCFF00;
+    background: var(--bg);
 }
 
 .cal-day:disabled {
     background: transparent;
-    color: #94A3B8;
+    color: var(--text-muted);
+    opacity: 0.5;
     cursor: not-allowed;
     font-weight: 500;
 }
@@ -1335,7 +1340,7 @@ a:focus-visible {
 .cal-times {
     margin-top: 20px;
     padding-top: 18px;
-    border-top: 1px solid #E2E8F0;
+    border-top: 1px solid var(--border);
 }
 
 .cal-times-header {
@@ -1346,14 +1351,14 @@ a:focus-visible {
     margin-bottom: 12px;
     font-size: 0.85rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
 }
 
 .cal-tz {
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 500;
-    color: #64748B;
+    color: var(--text-secondary);
 }
 
 .cal-slot-grid {
@@ -1366,9 +1371,9 @@ a:focus-visible {
     min-height: 42px;
     padding: 0 10px;
     border-radius: 10px;
-    border: 1px solid #CBD5E1;
-    background: #FFFFFF;
-    color: #0F172A;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text-primary);
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 600;
@@ -1377,14 +1382,15 @@ a:focus-visible {
 }
 
 .cal-slot:hover {
-    border-color: #08090A;
-    background: #F8FAFC;
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .cal-slot.is-selected {
-    background: #08090A;
-    border-color: #08090A;
-    color: #CCFF00;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
 }
 
 .cal-summary {
@@ -1394,8 +1400,9 @@ a:focus-visible {
     gap: 10px;
     padding: 12px 14px;
     border-radius: 12px;
-    background: #08090A;
-    color: #FFFFFF;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--text-primary);
     font-size: 0.82rem;
     font-weight: 500;
 }
