@@ -219,10 +219,18 @@ button, input, textarea {
     transform: translateY(-2px);
 }
 
+button:focus-visible,
 .btn:focus-visible,
 .icon-link:focus-visible,
 .hamburger:focus-visible,
 .form-control:focus-visible,
+.cal-day:focus-visible,
+.cal-slot:focus-visible,
+.cal-nav-btn:focus-visible,
+.cal-clear:focus-visible,
+.social-links a:focus-visible,
+.whatsapp-float:focus-visible,
+.s-btn:focus-visible,
 a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

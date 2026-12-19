@@ -320,7 +320,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                     ?>
                     <article class="fp-card reveal">
                         <div class="fp-image">
-                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> preview" loading="lazy">
+                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> web application preview" loading="lazy">
                         </div>
                         <div class="fp-content">
                             <div class="fp-top-meta">
@@ -415,7 +415,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                     ?>
                     <article class="p-card reveal">
                         <div class="p-image">
-                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> preview" loading="lazy">
+                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> web application preview" loading="lazy">
                         </div>
                         <div class="p-content">
                             <?php if (!empty($techs)): ?>
@@ -558,7 +558,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                         </div>
                     </div>
                     <div class="about-image reveal">
-                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="Destiny development workspace" loading="lazy">
+                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="Laptop displaying code on Eghe Destiny's development desk" loading="lazy">
                     </div>
                 </div>
             </div>
