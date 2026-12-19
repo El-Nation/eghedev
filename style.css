@@ -1692,11 +1692,11 @@ textarea.form-control {
 /* Floating WhatsApp Button */
 .whatsapp-float {
     position: fixed;
-    right: 24px;
-    bottom: 24px;
+    right: 28px;
+    bottom: calc(28px + env(safe-area-inset-bottom));
     z-index: 950;
-    width: 54px;
-    height: 54px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1705,6 +1705,11 @@ textarea.form-control {
     color: var(--accent);
     border: 1px solid var(--accent-border);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.whatsapp-float svg {
+    width: 22px;
+    height: 22px;
 }
 
 .whatsapp-float:hover {
@@ -1980,6 +1985,10 @@ textarea.form-control {
         min-height: 48px;
     }
 
+    .site-footer {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
     .footer-top,
     .footer-bottom {
         flex-direction: column;
@@ -1992,9 +2001,9 @@ textarea.form-control {
     }
 
     .whatsapp-float {
-        right: 18px;
-        bottom: 18px;
-        width: 50px;
-        height: 50px;
+        right: 20px;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        width: 48px;
+        height: 48px;
     }
 }
