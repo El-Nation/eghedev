@@ -226,7 +226,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                             <span class="dot" aria-hidden="true"></span>
                             <span>Eghe Destiny &middot; Independent Full-Stack Engineer</span>
                         </div>
-                        <h1 class="reveal">I Engineer High-Performance Web Applications &amp; Custom Marketplaces.</h1>
+                        <h1 class="reveal">I build fast, secure web apps and custom marketplaces.</h1>
                         <p class="hero-subtext reveal">Hi, I&rsquo;m Destiny. I specialize in turning complex business ideas into secure, blazing-fast digital systems using raw, optimized server-side architecture.</p>
                         <div class="hero-btns reveal">
                             <a href="#contact" class="btn btn-primary">
@@ -528,7 +528,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
         <section class="section" id="tech">
             <div class="container">
                 <div class="section-header align-left reveal">
-                    <span class="section-eyebrow">Infrastructure Stack</span>
+                    <span class="section-eyebrow">Tech Stack</span>
                     <h2>Tools I Rely On in Production.</h2>
                     <p>Proven server-side languages, relational databases, and modern frontend frameworks selected for speed and stability.</p>
                 </div>
