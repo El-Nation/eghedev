@@ -77,6 +77,37 @@ function getProjectBreakdown(array $row, array $map): array {
     ];
 }
 
+/**
+ * Resolve clean-named WebP assets safely while keeping original DB filenames intact.
+ * Falls back to the original database image_url if the WebP copy is unavailable.
+ */
+$optimized_images = [
+    'assets/apex-market-image.jpeg'           => ['src' => 'assets/apex-markets.webp', 'w' => 499, 'h' => 1080],
+    'assets/aureum hotel image.jfif'          => ['src' => 'assets/aureum-grand.webp', 'w' => 676, 'h' => 1280],
+    'assets/business.png'                     => ['src' => 'assets/managex.webp', 'w' => 1024, 'h' => 1024],
+    'assets/cinema.png'                       => ['src' => 'assets/emax-cinema.webp', 'w' => 1024, 'h' => 1024],
+    'assets/ecommerce.png'                    => ['src' => 'assets/tinythread.webp', 'w' => 1024, 'h' => 1024],
+    'assets/hospital.png'                     => ['src' => 'assets/mediflow.webp', 'w' => 1024, 'h' => 1024],
+    'assets/mcclean laundry image.jfif'       => ['src' => 'assets/mcclean-elite.webp', 'w' => 750, 'h' => 1280],
+    'assets/nation-market.png.jpeg'           => ['src' => 'assets/nation-market-hub.webp', 'w' => 702, 'h' => 1280],
+    'assets/nestnaija real estate image.jfif' => ['src' => 'assets/nestnaija.webp', 'w' => 762, 'h' => 1280],
+    'assets/profile.jpg.jpeg'                 => ['src' => 'assets/eghe-destiny-profile.webp', 'w' => 898, 'h' => 1280],
+];
+
+function resolveImageAsset(string $originalPath, array $map): array {
+    $key = trim($originalPath);
+    if (isset($map[$key])) {
+        $entry = $map[$key];
+        if (file_exists(__DIR__ . '/' . $entry['src'])) {
+            return $entry;
+        }
+        return ['src' => $key, 'w' => $entry['w'], 'h' => $entry['h']];
+    }
+    return ['src' => $key, 'w' => null, 'h' => null];
+}
+
+$hero_portrait = resolveImageAsset('assets/profile.jpg.jpeg', $optimized_images);
+
 $css_version = file_exists(__DIR__ . '/style.css') ? filemtime(__DIR__ . '/style.css') : time();
 $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script.js') : time();
 ?>
@@ -229,7 +260,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                         <div class="hero-portrait-frame">
                             <div class="portrait-glow" aria-hidden="true"></div>
                             <div class="portrait-card">
-                                <img src="assets/profile.jpg.jpeg" alt="Eghe Destiny - Independent Full-Stack Engineer">
+                                <img src="<?php echo htmlspecialchars($hero_portrait['src'], ENT_QUOTES, 'UTF-8'); ?>" alt="Eghe Destiny - Independent Full-Stack Engineer" width="<?php echo (int) $hero_portrait['w']; ?>" height="<?php echo (int) $hero_portrait['h']; ?>" decoding="async" fetchpriority="high">
                                 <div class="portrait-vignette" aria-hidden="true"></div>
                                 <div class="portrait-caption">
                                     <span class="caption-name">Eghe Destiny</span>
@@ -321,7 +352,9 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                     <?php while($fp = $featured_res->fetch_assoc()):
                         $title_safe = htmlspecialchars($fp['title'], ENT_QUOTES, 'UTF-8');
                         $trimmed_title = trim($fp['title']);
-                        $img_safe = htmlspecialchars($fp['image_url'], ENT_QUOTES, 'UTF-8');
+                        $img_asset = resolveImageAsset($fp['image_url'] ?? '', $optimized_images);
+                        $img_safe = htmlspecialchars($img_asset['src'], ENT_QUOTES, 'UTF-8');
+                        $img_dims = ($img_asset['w'] && $img_asset['h']) ? ' width="' . (int) $img_asset['w'] . '" height="' . (int) $img_asset['h'] . '"' : '';
                         $demo_safe = htmlspecialchars($fp['demo_url'], ENT_QUOTES, 'UTF-8');
                         $github_safe = htmlspecialchars($fp['github_url'] ?? '', ENT_QUOTES, 'UTF-8');
                         $breakdown = getProjectBreakdown($fp, $project_details);
@@ -329,7 +362,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                     ?>
                     <article class="fp-card reveal">
                         <div class="fp-image">
-                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> web application preview" loading="lazy">
+                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> web application preview"<?php echo $img_dims; ?> loading="lazy" decoding="async">
                         </div>
                         <div class="fp-content">
                             <div class="fp-top-meta">
@@ -416,7 +449,9 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                         while($row = $projects_res->fetch_assoc()):
                             $title_safe = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8');
                             $trimmed_grid_title = trim($row['title']);
-                            $img_safe = htmlspecialchars($row['image_url'], ENT_QUOTES, 'UTF-8');
+                            $img_asset = resolveImageAsset($row['image_url'] ?? '', $optimized_images);
+                            $img_safe = htmlspecialchars($img_asset['src'], ENT_QUOTES, 'UTF-8');
+                            $img_dims = ($img_asset['w'] && $img_asset['h']) ? ' width="' . (int) $img_asset['w'] . '" height="' . (int) $img_asset['h'] . '"' : '';
                             $demo_safe = htmlspecialchars($row['demo_url'], ENT_QUOTES, 'UTF-8');
                             $github_safe = htmlspecialchars($row['github_url'] ?? '', ENT_QUOTES, 'UTF-8');
                             $breakdown = getProjectBreakdown($row, $project_details);
@@ -424,7 +459,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                     ?>
                     <article class="p-card reveal">
                         <div class="p-image">
-                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> web application preview" loading="lazy">
+                            <img src="<?php echo $img_safe; ?>" alt="<?php echo $title_safe; ?> web application preview"<?php echo $img_dims; ?> loading="lazy" decoding="async">
                         </div>
                         <div class="p-content">
                             <?php if (!empty($techs)): ?>
@@ -567,7 +602,7 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                         </div>
                     </div>
                     <div class="about-image reveal">
-                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="Laptop displaying code on Eghe Destiny's development desk" loading="lazy">
+                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="Laptop displaying code on Eghe Destiny's development desk" width="900" height="600" loading="lazy" decoding="async">
                     </div>
                 </div>
             </div>
