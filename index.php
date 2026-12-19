@@ -85,13 +85,13 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eghe Destiny | Full-Stack Developer &amp; Systems Architect</title>
+    <title>Eghe Destiny | Independent Full-Stack Engineer</title>
     <meta name="description" content="Hi, I'm Destiny. I engineer high-performance web applications, custom marketplaces, and optimized server-side architectures for ambitious businesses.">
 
     <!-- Open Graph SEO -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://eghedev.com/">
-    <meta property="og:title" content="Eghe Destiny | Full-Stack Developer &amp; Systems Architect">
+    <meta property="og:title" content="Eghe Destiny | Independent Full-Stack Engineer">
     <meta property="og:description" content="Hi, I'm Destiny. I engineer high-performance web applications, custom marketplaces, and optimized server-side architectures for ambitious businesses.">
     <meta property="og:image" content="https://eghedev.com/assets/profile.jpg.jpeg">
 
@@ -220,11 +220,11 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                         <div class="hero-portrait-frame">
                             <div class="portrait-glow" aria-hidden="true"></div>
                             <div class="portrait-card">
-                                <img src="assets/profile.jpg.jpeg" alt="Eghe Destiny - Independent Full-Stack Developer">
+                                <img src="assets/profile.jpg.jpeg" alt="Eghe Destiny - Independent Full-Stack Engineer">
                                 <div class="portrait-vignette" aria-hidden="true"></div>
                                 <div class="portrait-caption">
                                     <span class="caption-name">Eghe Destiny</span>
-                                    <span class="caption-role">Full-Stack Systems Architect</span>
+                                    <span class="caption-role">Independent Full-Stack Engineer</span>
                                 </div>
                             </div>
                         </div>
