@@ -74,14 +74,15 @@ document.addEventListener('DOMContentLoaded', () => {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    // 5. Interactive Consultation Booking Calendar ("Select a Day")
+    // 5. Interactive Consultation Booking Calendar ("Select a Day" — Auto Local Time Zone)
     const calMonthLabel = document.getElementById('calMonthLabel');
     const calDays = document.getElementById('calDays');
     const calPrev = document.getElementById('calPrev');
     const calNext = document.getElementById('calNext');
     const calTimes = document.getElementById('calTimes');
     const calSelectedDateLabel = document.getElementById('calSelectedDateLabel');
-    const calSlots = document.querySelectorAll('.cal-slot');
+    const calTimezoneLabel = document.getElementById('calTimezoneLabel');
+    const calSlotGrid = document.getElementById('calSlotGrid');
     const calSummary = document.getElementById('calSummary');
     const calSummaryText = document.getElementById('calSummaryText');
     const calClear = document.getElementById('calClear');
@@ -89,11 +90,49 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedSlotBanner = document.getElementById('selectedSlotBanner');
     const selectedSlotText = document.getElementById('selectedSlotText');
 
+    // Host availability defined in UTC (matches 09:00, 10:30, 12:00, 14:00, 15:30, 17:00 UTC+1)
+    const UTC_SLOTS = [
+        { hour: 8, minute: 0 },
+        { hour: 9, minute: 30 },
+        { hour: 11, minute: 0 },
+        { hour: 13, minute: 0 },
+        { hour: 14, minute: 30 },
+        { hour: 16, minute: 0 }
+    ];
+
     const monthNames = [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
     const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    const getVisitorTimeZone = () => {
+        try {
+            return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
+        } catch {
+            return 'Local time';
+        }
+    };
+
+    const visitorTZ = getVisitorTimeZone();
+    if (calTimezoneLabel) {
+        calTimezoneLabel.textContent = visitorTZ;
+    }
+
+    const formatLocalTime = (dateObj) =>
+        new Intl.DateTimeFormat(undefined, {
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(dateObj);
+
+    const formatLocalDatePretty = (dateObj) =>
+        `${weekdayShort[dateObj.getDay()]}, ${monthNames[dateObj.getMonth()].slice(0, 3)} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
+
+    const formatUtcStamp = (dateObj) => {
+        const hh = String(dateObj.getUTCHours()).padStart(2, '0');
+        const mm = String(dateObj.getUTCMinutes()).padStart(2, '0');
+        return `${dateObj.getUTCFullYear()}-${String(dateObj.getUTCMonth() + 1).padStart(2, '0')}-${String(dateObj.getUTCDate()).padStart(2, '0')} ${hh}:${mm} UTC`;
+    };
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -101,24 +140,91 @@ document.addEventListener('DOMContentLoaded', () => {
     let viewYear = today.getFullYear();
     let viewMonth = today.getMonth();
     let selectedDate = null;
-    let selectedTime = '';
+    let selectedInstant = null;
 
-    const formatDatePretty = (d) =>
-        `${weekdayShort[d.getDay()]}, ${monthNames[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`;
+    const getDayKey = (d) =>
+        Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 
     const syncBookingSelection = () => {
-        const hasFullSlot = Boolean(selectedDate && selectedTime);
-        if (hasFullSlot) {
-            const label = `${formatDatePretty(selectedDate)} at ${selectedTime} WAT`;
-            if (bookingSlotInput) bookingSlotInput.value = label;
-            if (calSummaryText) calSummaryText.textContent = `Booked request: ${label}`;
+        if (selectedInstant) {
+            const localLabel = `${formatLocalDatePretty(selectedInstant)} at ${formatLocalTime(selectedInstant)} (${visitorTZ})`;
+            const payloadLabel = `${localLabel} [${formatUtcStamp(selectedInstant)} | ${selectedInstant.toISOString()}]`;
+            if (bookingSlotInput) bookingSlotInput.value = payloadLabel;
+            if (calSummaryText) calSummaryText.textContent = `Selected: ${localLabel}`;
             if (calSummary) calSummary.hidden = false;
-            if (selectedSlotText) selectedSlotText.textContent = label;
+            if (selectedSlotText) selectedSlotText.textContent = localLabel;
             if (selectedSlotBanner) selectedSlotBanner.hidden = false;
         } else {
             if (bookingSlotInput) bookingSlotInput.value = '';
             if (calSummary) calSummary.hidden = true;
             if (selectedSlotBanner) selectedSlotBanner.hidden = true;
+        }
+    };
+
+    const renderTimeSlots = (dateObj) => {
+        if (!calSlotGrid) return;
+        calSlotGrid.innerHTML = '';
+
+        const now = new Date();
+        const selectedKey = getDayKey(dateObj);
+        let availableCount = 0;
+
+        UTC_SLOTS.forEach(({ hour, minute }) => {
+            const slotInstant = new Date(Date.UTC(
+                dateObj.getFullYear(),
+                dateObj.getMonth(),
+                dateObj.getDate(),
+                hour,
+                minute
+            ));
+
+            const isPastSlot = slotInstant <= now;
+            if (!isPastSlot) availableCount += 1;
+
+            const timeText = formatLocalTime(slotInstant);
+            const localKey = getDayKey(slotInstant);
+            const dayDiff = Math.round((localKey - selectedKey) / 86400000);
+
+            const slotBtn = document.createElement('button');
+            slotBtn.type = 'button';
+            slotBtn.className = 'cal-slot';
+            slotBtn.disabled = isPastSlot;
+
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = timeText;
+            slotBtn.appendChild(labelSpan);
+
+            if (dayDiff !== 0) {
+                const shiftSpan = document.createElement('span');
+                shiftSpan.className = 'cal-slot-shift';
+                shiftSpan.textContent = dayDiff > 0 ? `+${dayDiff}d` : `${dayDiff}d`;
+                slotBtn.appendChild(shiftSpan);
+            }
+
+            const isSelected = selectedInstant && slotInstant.getTime() === selectedInstant.getTime();
+            if (isSelected) slotBtn.classList.add('is-selected');
+            slotBtn.setAttribute('aria-pressed', String(Boolean(isSelected)));
+            slotBtn.setAttribute('aria-label', `${formatLocalDatePretty(slotInstant)} at ${timeText} (${visitorTZ})`);
+
+            slotBtn.addEventListener('click', () => {
+                selectedInstant = slotInstant;
+                calSlotGrid.querySelectorAll('.cal-slot').forEach((s) => {
+                    s.classList.remove('is-selected');
+                    s.setAttribute('aria-pressed', 'false');
+                });
+                slotBtn.classList.add('is-selected');
+                slotBtn.setAttribute('aria-pressed', 'true');
+                syncBookingSelection();
+            });
+
+            calSlotGrid.appendChild(slotBtn);
+        });
+
+        if (availableCount === 0) {
+            const msg = document.createElement('p');
+            msg.className = 'cal-slot-empty';
+            msg.textContent = 'No remaining slots for this day. Please choose another date.';
+            calSlotGrid.appendChild(msg);
         }
     };
 
@@ -155,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.type = 'button';
             btn.className = 'cal-day';
             btn.textContent = String(day);
-            btn.setAttribute('aria-label', formatDatePretty(cellDate));
+            btn.setAttribute('aria-label', formatLocalDatePretty(cellDate));
 
             const isPast = cellDate < today;
             const isSunday = cellDate.getDay() === 0;
@@ -164,16 +270,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (isToday) btn.classList.add('is-today');
             if (isSelected) btn.classList.add('is-selected');
+            btn.setAttribute('aria-pressed', String(Boolean(isSelected)));
             if (isPast || isSunday) btn.disabled = true;
 
             btn.addEventListener('click', () => {
                 selectedDate = cellDate;
-                selectedTime = '';
-                calSlots.forEach((s) => s.classList.remove('is-selected'));
+                selectedInstant = null;
                 if (calSelectedDateLabel) {
-                    calSelectedDateLabel.textContent = formatDatePretty(cellDate);
+                    calSelectedDateLabel.textContent = formatLocalDatePretty(cellDate);
                 }
                 if (calTimes) calTimes.hidden = false;
+                renderTimeSlots(cellDate);
                 syncBookingSelection();
                 renderCalendar();
             });
@@ -204,20 +311,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    calSlots.forEach((slotBtn) => {
-        slotBtn.addEventListener('click', () => {
-            calSlots.forEach((s) => s.classList.remove('is-selected'));
-            slotBtn.classList.add('is-selected');
-            selectedTime = slotBtn.dataset.time || '';
-            syncBookingSelection();
-        });
-    });
-
     if (calClear) {
         calClear.addEventListener('click', () => {
             selectedDate = null;
-            selectedTime = '';
-            calSlots.forEach((s) => s.classList.remove('is-selected'));
+            selectedInstant = null;
+            if (calSlotGrid) calSlotGrid.innerHTML = '';
             if (calTimes) calTimes.hidden = true;
             syncBookingSelection();
             renderCalendar();
@@ -267,8 +365,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     form.reset();
                     selectedDate = null;
-                    selectedTime = '';
-                    calSlots.forEach((s) => s.classList.remove('is-selected'));
+                    selectedInstant = null;
+                    if (calSlotGrid) calSlotGrid.innerHTML = '';
                     if (calTimes) calTimes.hidden = true;
                     syncBookingSelection();
                     renderCalendar();

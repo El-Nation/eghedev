@@ -688,21 +688,14 @@ $js_version = file_exists(__DIR__ . '/script.js') ? filemtime(__DIR__ . '/script
                         </div>
 
                         <div class="cal-days" id="calDays" role="grid" aria-label="Available dates"></div>
-                        <p class="cal-tz-note">All times shown in WAT (UTC+1).</p>
+                        <p class="cal-tz-note">Times are shown in your local time zone.</p>
 
                         <div class="cal-times" id="calTimes" hidden>
                             <div class="cal-times-header">
                                 <span id="calSelectedDateLabel">Available Times</span>
-                                <span class="cal-tz">WAT (GMT+1)</span>
+                                <span class="cal-tz" id="calTimezoneLabel">Local time</span>
                             </div>
-                            <div class="cal-slot-grid" id="calSlotGrid">
-                                <button type="button" class="cal-slot" data-time="09:00 AM">09:00 AM</button>
-                                <button type="button" class="cal-slot" data-time="10:30 AM">10:30 AM</button>
-                                <button type="button" class="cal-slot" data-time="12:00 PM">12:00 PM</button>
-                                <button type="button" class="cal-slot" data-time="02:00 PM">02:00 PM</button>
-                                <button type="button" class="cal-slot" data-time="03:30 PM">03:30 PM</button>
-                                <button type="button" class="cal-slot" data-time="05:00 PM">05:00 PM</button>
-                            </div>
+                            <div class="cal-slot-grid" id="calSlotGrid"></div>
                         </div>
 
                         <div class="cal-summary" id="calSummary" hidden>
